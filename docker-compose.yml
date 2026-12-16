@@ -1,93 +1,78 @@
-service:
-
+services:
   db:
-   image: postgres:16-alpine
-   container_name: portfolio
-   restart: always
-   
-   environment:
-      POSTGRES_USER: ${db_user}
-      POSTGRES_PASSWORD: ${db_password}
-      POSTGRES_DB: ${db_name}
-      
-   ports:
-     - "5433:5432"
-     
-   volumes:
-     - postgres_data:/var/lib/postgresql/data
-     
-   healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${db_user} -d ${db_name}"]
+    image: postgres:16-alpine
+    container_name: portfolio_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - portfolio_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
       timeout: 5s
-      retries: 5
-      
-  # ============================================================
-  # INITIALISATION DU VOLUME DES IMAGES
-  # ============================================================
+      retries: 10
+
   uploads-init:
-     image: alpine:latest
-     container_name: portfolio_uploads_init
-     
-     volumes:
-       - portfolio_uploads:/app/uploads
-       
-     command: >
-     	sh -c "
-     	mkdir -p /app/uploads/portfolio &&
-     	chown -R 1001:1001 /app/portfolio
-     	"
-     	
-     	
+    image: alpine:latest
+    container_name: portfolio_uploads_init
+    volumes:
+      - portfolio_uploads:/app/uploads
+    command: >
+      sh -c "mkdir -p /app/uploads/media /app/uploads/screenshots && chown -R 1001:1001 /app/uploads"
+
   backend:
-     build:
-       context: ./backend
-       dockerfile: Dockerfile
-       
-     container_name: portfolio_backend
-     restart: always
-     
-     ports:
-       - "8000:8000"
-     environment:
-        DATABASE_URL: postgresql://${db_user}:${db_password}@db:5432/${db_name}
-        PYTHONPATH: /app
-        
-        DB_USER: ${db_user}
-        DB_PASSWORD: ${db_password}
-        DB_HOST: db
-        DB_NAME: ${db_name}
-        
-        SECRET_KEY: ${SECRET_KEY}
-        ALGORITHM: ${ALGORITHM}
-        ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
-        
-     volumes:
-      - product_uploads:/app/uploads
-      
-      depends_on:
-        db:
-          condition: service_completed_successfully
-        
-        uploads-init:
-           condition: service_completed_successfully
-           
-           
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: portfolio_backend
+    restart: unless-stopped
+    environment:
+      PYTHONPATH: /app
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      UPLOAD_DIR: /app/uploads
+      SESSION_SECRET: ${SESSION_SECRET}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://mamadoukonate.dev,https://www.mamadoukonate.dev}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://mamadoukonate.dev}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      EMAIL_TO: ${EMAIL_TO:-}
+    volumes:
+      - portfolio_uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      uploads-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
   frontend:
     build:
-      context: ./admin
-      
+      context: ./frontend
+      dockerfile: Dockerfile
     container_name: portfolio_frontend
-    restart: always
-    
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8080:80"
-      
     depends_on:
-     - backend
-     
+      backend:
+        condition: service_healthy
+
 volumes:
-  postgres_data:
+  portfolio_postgres_data:
   portfolio_uploads:
-           
-    

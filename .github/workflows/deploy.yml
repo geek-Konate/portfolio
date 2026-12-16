@@ -1,0 +1,53 @@
+name: Deploy Production - Contabo
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Portfolio on Contabo
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Configurer la clé SSH
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.CONTABO_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CONTABO_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          install -d -m 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/portfolio_deploy
+          chmod 600 ~/.ssh/portfolio_deploy
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Déclencher le déploiement sur Contabo
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ssh -T \
+            -i ~/.ssh/portfolio_deploy \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            deploy@45.140.201.48 \
+            "cd /opt/portfolio && git pull --ff-only origin main && docker compose up -d --build --remove-orphans && docker image prune -f"
+
+      - name: Résultat
+        run: echo "Déploiement Contabo terminé avec succès."

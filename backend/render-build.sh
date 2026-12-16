@@ -1,5 +1,3 @@
-#!/bin/bash
-# Script de build pour Render avec Poetry
-pip install poetry
-poetry config virtualenvs.create false
-poetry install --no-interaction --no-ansi
+#!/bin/sh
+set -eu
+pip install -r requirements.txt

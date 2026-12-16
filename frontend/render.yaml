@@ -1,3 +1,5 @@
+# HISTORIQUE / NON SUPPORTE par cette livraison Docker bootstrap.
+# Le deploiement statique Render n'utilise pas le proxy /api requis par la session.
 services:
   - type: web
     name: portfolio-frontend

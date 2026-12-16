@@ -1,0 +1,2 @@
+# Optional browser test dependency. Keep separate from FastAPI/Poetry runtime.
+playwright>=1.55,<2

@@ -1,137 +1,94 @@
-# app/storage.py
+"""Validated image uploads: bounded reads, signature checks and safe deletion."""
+from __future__ import annotations
+
 import os
+import re
 import uuid
 from pathlib import Path
-from typing import List, Optional
-from fastapi import UploadFile, HTTPException, status
+from typing import List
 
-# ============================================================
-# CONFIGURATION
-# ============================================================
+from fastapi import HTTPException, UploadFile, status
 
-# Dossier racine des uploads (à la racine du backend)
-UPLOAD_ROOT = Path("uploads")
+UPLOAD_ROOT = Path(os.environ.get("UPLOAD_DIR", Path(__file__).resolve().parents[1] / "uploads")).resolve()
 SCREENSHOTS_DIR = UPLOAD_ROOT / "screenshots"
-
-# Créer les dossiers au démarrage
 SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
 
-# Types MIME autorisés
 ALLOWED_MIME_TYPES = {
     "image/jpeg": ".jpg",
-    "image/jpg": ".jpg",
     "image/png": ".png",
     "image/webp": ".webp",
     "image/gif": ".gif",
 }
-
-# Taille max : 5 Mo
 MAX_FILE_SIZE = 5 * 1024 * 1024
+MAX_FILES = 10
+FILE_RE = re.compile(r"^[0-9a-f]{32}\.(?:jpg|png|webp|gif)$")
 
 
-# ============================================================
-# UPLOAD
-# ============================================================
-
-async def upload_screenshot(file: UploadFile) -> str:
-    """
-    Sauvegarde un screenshot et retourne son URL relative.
-    Exemple : "/uploads/screenshots/abc123.png"
-    """
-    if not file or not file.filename:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Aucun fichier fourni.",
-        )
-
-    # Vérifier le type MIME
-    if file.content_type not in ALLOWED_MIME_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Format non supporté : {file.content_type}. Utilisez JPG, PNG, WEBP ou GIF.",
-        )
-
-    # Lire et vérifier la taille
-    content = await file.read()
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Le fichier ne doit pas dépasser 5 Mo.",
-        )
-
-    # Générer un nom unique
-    ext = ALLOWED_MIME_TYPES[file.content_type]
-    filename = f"{uuid.uuid4().hex}{ext}"
-    filepath = SCREENSHOTS_DIR / filename
-
-    # Écrire sur disque
-    try:
-        with open(filepath, "wb") as f:
-            f.write(content)
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Erreur lors de la sauvegarde : {str(e)}",
-        )
-
-    # Retourner l'URL relative
-    return f"/uploads/screenshots/{filename}"
-
-
-async def upload_files_to_local(files: List[UploadFile]) -> List[str]:
-    """Upload plusieurs fichiers et retourne la liste des URLs."""
-    urls = []
-    for file in files:
-        url = await upload_screenshot(file)
-        urls.append(url)
-    return urls
-
-
-# ============================================================
-# SUPPRESSION
-# ============================================================
-
-def delete_file_by_url(url: str) -> bool:
-    """
-    Supprime un fichier à partir de son URL relative.
-    Exemple : delete_file_by_url("/uploads/screenshots/abc123.png")
-    """
-    if not url or not isinstance(url, str):
-        return False
-
-    # Vérifier que l'URL pointe bien vers nos uploads
-    if not url.startswith("/uploads/"):
-        return False
-
-    # Convertir l'URL en chemin disque
-    relative = url.lstrip("/")  # "uploads/screenshots/abc123.png"
-    filepath = Path(relative).resolve()
-
-    # Sécurité : vérifier que le fichier est bien dans UPLOAD_ROOT
-    try:
-        filepath.relative_to(UPLOAD_ROOT.resolve())
-    except ValueError:
-        # Tentative de path traversal
-        print(f"⚠️ Chemin non autorisé : {url}")
-        return False
-
-    # Supprimer
-    if filepath.exists() and filepath.is_file():
-        try:
-            filepath.unlink()
-            print(f"🗑️ Fichier supprimé : {filepath}")
-            return True
-        except Exception as e:
-            print(f"❌ Erreur suppression {filepath} : {e}")
-            return False
-
+def _valid_signature(data: bytes, mime: str) -> bool:
+    if mime == "image/jpeg":
+        return data.startswith(b"\xff\xd8\xff")
+    if mime == "image/png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if mime == "image/gif":
+        return data.startswith((b"GIF87a", b"GIF89a"))
+    if mime == "image/webp":
+        return len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
     return False
 
 
+async def upload_screenshot(file: UploadFile) -> str:
+    if not file or not file.filename:
+        raise HTTPException(status_code=400, detail="Fichier manquant")
+    mime = file.content_type or ""
+    if mime not in ALLOWED_MIME_TYPES:
+        raise HTTPException(status_code=400, detail="Format autorisé : JPEG, PNG, WEBP ou GIF")
+    # Read at most one byte over the limit, not the entire uploaded file.
+    contents = await file.read(MAX_FILE_SIZE + 1)
+    if not contents or len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="Image vide ou de taille supérieure à 5 Mio")
+    if not _valid_signature(contents, mime):
+        raise HTTPException(status_code=400, detail="Le contenu ne correspond pas au type d'image annoncé")
+
+    name = f"{uuid.uuid4().hex}{ALLOWED_MIME_TYPES[mime]}"
+    destination = SCREENSHOTS_DIR / name
+    try:
+        with destination.open("xb") as output:
+            output.write(contents)
+    except OSError:
+        raise HTTPException(status_code=500, detail="Impossible d'enregistrer l'image") from None
+    return f"/uploads/screenshots/{name}"
+
+
+async def upload_files_to_local(files: List[UploadFile]) -> List[str]:
+    if not files or len(files) > MAX_FILES:
+        raise HTTPException(status_code=400, detail=f"Envoyer de 1 à {MAX_FILES} images")
+    urls: list[str] = []
+    try:
+        for file in files:
+            urls.append(await upload_screenshot(file))
+        return urls
+    except Exception:
+        for url in urls:
+            delete_file_by_url(url)
+        raise
+    finally:
+        for file in files:
+            await file.close()
+
+
+def delete_file_by_url(url: str) -> bool:
+    if not isinstance(url, str) or not url.startswith("/uploads/screenshots/"):
+        return False
+    filename = url.removeprefix("/uploads/screenshots/")
+    if not FILE_RE.fullmatch(filename):
+        return False
+    target = SCREENSHOTS_DIR / filename
+    try:
+        target.unlink()
+        return True
+    except OSError:
+        return False
+
+
 def delete_files_by_urls(urls: List[str]) -> int:
-    """Supprime plusieurs fichiers. Retourne le nombre de suppressions réussies."""
-    count = 0
-    for url in urls or []:
-        if delete_file_by_url(url):
-            count += 1
-    return count
+    return sum(delete_file_by_url(url) for url in urls or [])

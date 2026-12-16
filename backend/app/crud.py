@@ -3,9 +3,11 @@ from . import models, schemas
 def get_project(db: Session, project_id: int):
     return db.query(models.Project).filter(models.Project.id == project_id).first()
 def get_projects(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(models.Project).offset(skip).limit(limit).all()
+    return (db.query(models.Project).filter(models.Project.published.is_(True))
+            .order_by(models.Project.featured.desc(), models.Project.created_at.desc(), models.Project.id.desc())
+            .offset(skip).limit(limit).all())
 def create_project(db: Session, project: schemas.ProjectCreate):
-    db_project = models.Project(**project.dict())
+    db_project = models.Project(**project.model_dump())
     db.add(db_project)
     db.commit()
     db.refresh(db_project)
@@ -14,7 +16,7 @@ def update_project(db: Session, project_id: int, project_update: schemas.Project
     db_project = get_project(db, project_id)
     if db_project:
         # Convertit l'objet Pydantic en dict, en excluant les valeurs None
-        update_data = project_update.dict(exclude_unset=True)
+        update_data = project_update.model_dump(exclude_unset=True)
         # Met à jour chaque champ
         for field, value in update_data.items():
             setattr(db_project, field, value)

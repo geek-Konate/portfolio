@@ -6,8 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "prerender": "node scripts/prerender.mjs",
+    "test:prerender": "node --test scripts/prerender*.test.mjs",
+    "test:e2e": "python -m unittest discover -s e2e -p browser_*.py -v",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:premium": "node --test src/premium/premium.test.js",
+    "test": "node --test src/premium/*.test.js scripts/prerender*.test.mjs",
+    "perf:bundle": "node scripts/check-bundle.mjs",
+    "smoke:local": "node scripts/smoke-local.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

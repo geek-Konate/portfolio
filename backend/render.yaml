@@ -1,3 +1,5 @@
+# HISTORIQUE / NON SUPPORTE par cette livraison Docker bootstrap.
+# Le deploiement statique Render n'utilise pas le proxy /api requis par la session.
 services:
   - type: web
     name: portfolio-backend
@@ -5,11 +7,11 @@ services:
     region: frankfurt
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.9
+        value: 3.12.8
       - key: PORT
         value: 10000
-    autoDeploy: true
+    autoDeploy: false

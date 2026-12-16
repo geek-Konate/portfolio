@@ -1,5 +1,5 @@
 import { CloudUpload, ArrowBack } from "@mui/icons-material";
-import { createProject } from "../../services/api";
+import { createProject, uploadScreenshots } from "../../services/api";
 import {
   TextField,
   Button,
@@ -8,7 +8,6 @@ import {
   Alert,
 } from "@mui/material";
 import React, { useState } from "react";
-import { BACKEND_URL } from "../../config";
 
 const AddProjectForm = () => {
   const [formData, setFormData] = useState({
@@ -27,43 +26,6 @@ const AddProjectForm = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
-
-  // Fonction d'upload corrigée
-  const uploadScreenshots = async (files) => {
-    const formData = new FormData();
-
-    files.forEach((file) => {
-      formData.append("files", file); // IMPORTANT: 'files' au pluriel
-    });
-
-    try {
-      console.log("Upload de", files.length, "fichiers vers Supabase");
-
-      const response = await fetch(`${BACKEND_URL}/api/upload/screenshots`, {
-        method: "POST",
-        body: formData,
-        // Pas besoin de Content-Type avec FormData, le navigateur le fait
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Réponse erreur:", errorText);
-        throw new Error(`Échec de l'upload: ${response.status}`);
-      }
-
-      const data = await response.json();
-      console.log("Réponse upload:", data);
-
-      if (!data.urls || !Array.isArray(data.urls)) {
-        throw new Error("Format de réponse invalide: urls manquantes");
-      }
-
-      return data.urls; // Retourne directement le tableau d'URLs
-    } catch (error) {
-      console.error("Erreur upload:", error);
-      throw error;
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();

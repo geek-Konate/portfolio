@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { BACKEND_URL } from '../../config';
+import { getSkills } from '../../services/api';
 
 // Sub-composant pour isoler l'observation et optimiser les performances de rendu
 const SkillCard = ({ skill, index }) => {
@@ -103,14 +103,7 @@ const SkillsSection = () => {
 
   useEffect(() => {
     setLoading(true);
-    // Nettoyage préventif des slashes sur l'URL
-    const cleanUrl = `${BACKEND_URL.replace(/\/$/, '')}/api/skills`;
-
-    fetch(cleanUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error(`Erreur HTTP: ${res.status}`);
-        return res.json();
-      })
+    getSkills()
       .then((data) => {
         if (!Array.isArray(data)) {
           console.error('Skills is not an array:', data);

@@ -2,7 +2,7 @@ import { ArrowRight, FilterList, GitHub } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
 import Headling from '../../composents/Headling/Headling';
 import PublicProjectCard from '../../composents/PublicProjectCard/PublicProjectCard';
-import { BACKEND_URL } from '../../config';
+import { getProjects } from '../../services/api';
 
 export default function MyPortfolio() {
   const [projects, setProjects] = useState([]);
@@ -13,8 +13,7 @@ export default function MyPortfolio() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`${BACKEND_URL}/api/projects`)
-      .then((res) => res.json())
+    getProjects()
       .then((data) => {
         if (!Array.isArray(data)) {
           console.error('Invalid projects format:', data);

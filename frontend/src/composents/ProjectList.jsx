@@ -101,7 +101,7 @@ const ProjectList = () => {
           </div>
         </div>
 
-        <Button variant="contained" startIcon={<Add />} href="/add_projects">
+        <Button variant="contained" startIcon={<Add />} href="/admin/projects/new">
           Nouveau Projet
         </Button>
       </div>
@@ -142,7 +142,7 @@ const ProjectList = () => {
             variant="contained"
             size="large"
             startIcon={<Add />}
-            href="/add_projects"
+            href="/admin/projects/new"
           >
             Créer mon premier projet
           </Button>

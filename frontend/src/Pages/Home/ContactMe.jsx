@@ -1,7 +1,7 @@
 import { Business, Email, Hub, Person, Phone, Send, Shield } from '@mui/icons-material';
 import { useState } from 'react';
 import Headling from '../../composents/Headling/Headling';
-import { BACKEND_URL } from '../../config';
+import { submitContact } from '../../services/api';
 
 export default function ContactMe() {
   const [formData, setFormData] = useState({
@@ -28,48 +28,30 @@ export default function ContactMe() {
     setErrorDetails('');
 
     try {
-      const response = await fetch(`${BACKEND_URL}/api/contact`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          email: formData.email,
-          phone: formData.phone,
-          topic: formData.topic,
-          message: formData.message,
-          agree_terms: formData.agreeTerms,
-        }),
+      const data = await submitContact({
+        first_name: formData.firstName,
+        last_name: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        topic: formData.topic,
+        message: formData.message,
+        agree_terms: formData.agreeTerms,
       });
-
-      const responseText = await response.text();
-
-      try {
-        const data = JSON.parse(responseText);
-        if (response.ok && data.success) {
-          setSubmitStatus('success');
-          setFormData({
-            firstName: '',
-            lastName: '',
-            email: '',
-            phone: '',
-            topic: '',
-            message: '',
-            agreeTerms: false,
-          });
-        } else {
-          setSubmitStatus('error');
-          setErrorDetails(data.message || `Erreur ${response.status}`);
-        }
-      } catch (jsonError) {
+      if (data.success) {
+        setSubmitStatus('success');
+        setFormData({
+          firstName: '', lastName: '', email: '', phone: '',
+          topic: '', message: '', agreeTerms: false,
+        });
+      } else {
         setSubmitStatus('error');
-        setErrorDetails('Réponse brute du serveur invalide');
+        setErrorDetails('Envoi impossible pour le moment.');
       }
     } catch (error) {
       setSubmitStatus('error');
-      setErrorDetails(`Erreur réseau: ${error.message}`);
+      setErrorDetails(error.response?.status === 422
+        ? 'Vérifie les champs et accepte les conditions.'
+        : 'Le service de contact est momentanément indisponible.');
     } finally {
       setIsSubmitting(false);
     }

@@ -1,3 +1,3 @@
-#!/bin/bash
-# Script de démarrage pour Render
-uvicorn main:app --host 0.0.0.0 --port $PORT
+#!/bin/sh
+set -eu
+exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"

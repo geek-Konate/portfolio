@@ -11,7 +11,9 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
-      // ✅ AJOUTER CE BLOC
+      // Files stored by FastAPI are available on the same development origin.
+      '/robots.txt': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+      '/sitemap.xml': { target: 'http://127.0.0.1:8000', changeOrigin: true },
       '/uploads': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
@@ -23,5 +25,6 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    manifest: true,
   },
 });
