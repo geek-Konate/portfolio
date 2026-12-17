@@ -46,8 +46,27 @@ jobs:
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
-            deploy@45.140.201.48 \
-            "cd /opt/portfolio && git pull --ff-only origin main && docker compose up -d --build --remove-orphans && docker image prune -f"
+            deploy@45.140.201.48 << 'EOF'
+          set -euo pipefail
+          cd /opt/portfolio
+
+          if [ ! -d .git ]; then
+            git init -b main
+            git remote add origin https://github.com/geek-Konate/portfolio.git
+            git fetch --depth 1 origin main
+            git checkout -f -B main origin/main
+          else
+            git pull --ff-only origin main
+          fi
+
+          if [ ! -f .env ]; then
+            echo "ERREUR: /opt/portfolio/.env manquant sur le VPS."
+            exit 1
+          fi
+
+          docker compose up -d --build --remove-orphans
+          docker image prune -f
+          EOF
 
       - name: Résultat
         run: echo "Déploiement Contabo terminé avec succès."
