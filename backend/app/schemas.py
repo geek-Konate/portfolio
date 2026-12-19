@@ -156,8 +156,20 @@ class ProfileUpdate(BaseModel):
     photo_url: str = Field(default='', max_length=255)
     github_url: str = Field(default='', max_length=300)
     linkedin_url: str = Field(default='', max_length=300)
+    location: str = Field(default='', max_length=140)
+    nationality: str = Field(default='', max_length=100)
+    role_label: str = Field(default='', max_length=160)
+    phone: str = Field(default='', max_length=60)
+    email: str = Field(default='', max_length=180)
+    degree: str = Field(default='', max_length=180)
+    certifications: str = Field(default='', max_length=260)
+    availability: str = Field(default='', max_length=140)
 
-    @field_validator('display_name', 'headline', 'bio', 'photo_url', 'github_url', 'linkedin_url')
+    @field_validator(
+        'display_name', 'headline', 'bio', 'photo_url', 'github_url', 'linkedin_url',
+        'location', 'nationality', 'role_label', 'phone', 'email', 'degree',
+        'certifications', 'availability',
+    )
     @classmethod
     def normalize(cls, value: str) -> str:
         return value.strip()

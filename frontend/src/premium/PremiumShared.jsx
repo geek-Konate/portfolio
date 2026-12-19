@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { translateCategory, useLanguage } from './i18n.jsx';
 import { projectCategory, projectMedia, projectTechnologies, safeExternalUrl } from './projectUtils.js';
 
 export function SectionIntro({ label, title, description, heading = 'h1' }) {
@@ -13,9 +14,11 @@ export function SectionIntro({ label, title, description, heading = 'h1' }) {
 }
 
 export function ProjectCard({ project, onSelect }) {
+  const { lang, t } = useLanguage();
   const media = projectMedia(project);
   const tech = projectTechnologies(project);
   const category = projectCategory(project);
+  const displayCategory = translateCategory(category, lang);
   const variant = category === 'Sécurité' ? 'security' : category === 'Infrastructure' ? 'infra' : 'software';
 
   return (
@@ -36,7 +39,7 @@ export function ProjectCard({ project, onSelect }) {
           <>
             <img
               src={media[0]}
-              alt={`Aperçu du projet ${project.title || 'sans titre'}`}
+              alt={t.projects.previewAlt(project.title || t.projects.untitled)}
               className="project-card-img"
               loading="lazy"
               decoding="async"
@@ -45,15 +48,15 @@ export function ProjectCard({ project, onSelect }) {
           </>
         )}
         <div className="project-card-badges">
-          <span className="project-badge-cat">{category}</span>
-          {project.featured && <span className="project-badge-featured">À LA UNE</span>}
+          <span className="project-badge-cat">{displayCategory}</span>
+          {project.featured && <span className="project-badge-featured">{t.projects.featured}</span>}
         </div>
-        <div className="project-card-title">{project.title || 'Projet sans titre'}</div>
+        <div className="project-card-title">{project.title || t.projects.untitled}</div>
       </div>
 
       <div className="project-card-content">
         <p className="project-card-desc">
-          {project.description || 'Découvrir les objectifs, le fonctionnement et les choix techniques de ce projet.'}
+          {project.description || t.projects.defaultDesc}
         </p>
         <div className="project-card-techs">
           {tech.slice(0, 6).map((item) => (
@@ -61,7 +64,7 @@ export function ProjectCard({ project, onSelect }) {
           ))}
         </div>
         <div className="project-card-footer">
-          <span>Voir l’étude de cas</span>
+          <span>{t.projects.viewCaseStudy}</span>
           <span aria-hidden="true">↗</span>
         </div>
       </div>
@@ -70,6 +73,8 @@ export function ProjectCard({ project, onSelect }) {
 }
 
 export function ProjectModal({ project, onClose }) {
+  const { lang, t } = useLanguage();
+
   useEffect(() => {
     if (!project) return undefined;
     const onKeyDown = (event) => {
@@ -81,7 +86,7 @@ export function ProjectModal({ project, onClose }) {
 
   if (!project) return null;
 
-  const category = projectCategory(project);
+  const category = translateCategory(projectCategory(project), lang);
   const media = projectMedia(project);
   const tech = projectTechnologies(project);
   const githubUrl = safeExternalUrl(project.github_url || project.github) || 'https://github.com/geek-Konate';
@@ -101,33 +106,33 @@ export function ProjectModal({ project, onClose }) {
         <button
           id="close-modal-btn"
           type="button"
-          aria-label="Fermer"
+          aria-label={t.projects.close}
           className="project-modal-close"
           onClick={onClose}
         >
           ✕
         </button>
 
-        <p className="modal-eyebrow">Étude de cas · {category}</p>
+        <p className="modal-eyebrow">{t.projects.modalEyebrow(category)}</p>
         <h2 id="modal-project-title" className="modal-title">{project.title}</h2>
         <p className="modal-desc">{project.description}</p>
 
         {media.length > 0 && (
           <div className="modal-media-wrap">
-            <img src={media[0]} alt={`Aperçu du projet ${project.title}`} className="modal-media-img" />
+            <img src={media[0]} alt={t.projects.previewAlt(project.title)} className="modal-media-img" />
           </div>
         )}
 
         <div className="modal-blocks">
           {project.challenge && (
             <div className="modal-block">
-              <div className="modal-block-label modal-block-label--cyan">Problématique</div>
+              <div className="modal-block-label modal-block-label--cyan">{t.projects.challenge}</div>
               <p className="modal-block-text">{project.challenge}</p>
             </div>
           )}
           {project.approach && (
             <div className="modal-block">
-              <div className="modal-block-label modal-block-label--indigo">Approche technique</div>
+              <div className="modal-block-label modal-block-label--indigo">{t.projects.approach}</div>
               <p className="modal-block-text">{project.approach}</p>
             </div>
           )}
@@ -147,7 +152,7 @@ export function ProjectModal({ project, onClose }) {
           rel="noopener noreferrer"
           className="modal-github-btn"
         >
-          <span>Voir sur GitHub</span>
+          <span>{t.projects.viewGithub}</span>
           <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -155,10 +160,13 @@ export function ProjectModal({ project, onClose }) {
   );
 }
 
-export function ProjectCollection({ projects, loading, error, retry, onSelect, emptyText = 'Aucun projet ne correspond à cette recherche.' }) {
+export function ProjectCollection({ projects, loading, error, retry, onSelect, emptyText }) {
+  const { t } = useLanguage();
+  const empty = emptyText || t.projects.empty;
+
   if (loading) {
     return (
-      <div className="premium-project-grid" aria-label="Chargement des projets">
+      <div className="premium-project-grid" aria-label={t.projects.loadingAria}>
         {[1, 2, 3].map((number) => (
           <div key={number} className="project-skeleton" aria-hidden="true"><div /><span /><span /></div>
         ))}
@@ -168,13 +176,13 @@ export function ProjectCollection({ projects, loading, error, retry, onSelect, e
   if (error) {
     return (
       <div role="alert" className="premium-state">
-        <p>Impossible de charger les projets depuis FastAPI.</p>
-        <button type="button" className="premium-secondary" onClick={retry}>Réessayer</button>
+        <p>{t.projects.loadError}</p>
+        <button type="button" className="premium-secondary" onClick={retry}>{t.projects.retry}</button>
       </div>
     );
   }
   if (!projects.length) {
-    return <div className="premium-empty-dashed">{emptyText}</div>;
+    return <div className="premium-empty-dashed">{empty}</div>;
   }
   return (
     <div className="premium-project-grid">

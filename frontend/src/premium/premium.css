@@ -2691,3 +2691,134 @@
     page-break-inside: avoid;
   }
 }
+
+/* Header FR/EN language toggle */
+.header-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  gap: 2px;
+}
+
+.header-lang-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header-lang-btn:hover {
+  color: #f8fafc;
+}
+
+.header-lang-btn.is-active {
+  background: rgba(34, 211, 238, 0.18);
+  color: #22d3ee;
+}
+
+.mobile-lang-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+}
+
+@media print {
+  .header-lang-switch {
+    display: none !important;
+  }
+}
+
+/* Mobile Hero Order (Photo First) */
+@media (max-width: 1023px) {
+  .premium-hero-wrap {
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+  .premium-hero-showcase {
+    order: -1;
+  }
+  .premium-hero {
+    gap: 28px;
+  }
+}
+
+/* About Info Facts Grid (Admin-configurable) */
+.about-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 36px;
+  margin-bottom: 36px;
+}
+
+@media (max-width: 680px) {
+  .about-facts-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.about-fact-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.about-fact-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(34, 211, 238, 0.35);
+}
+
+.about-fact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.92);
+}
+
+.about-fact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #22d3ee;
+}
+
+.about-fact-value {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.about-fact-link {
+  text-decoration: none;
+  color: #e2e8f0;
+  transition: color 0.2s ease;
+}
+
+.about-fact-link:hover {
+  color: #22d3ee;
+}
+
+.about-fact-card.is-accent .about-fact-icon,
+.about-fact-card.is-accent .about-fact-value {
+  color: #34d399;
+}

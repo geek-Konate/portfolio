@@ -101,6 +101,14 @@ class SiteProfile(Base):
     photo_url = Column(String(255), nullable=False, default='')
     github_url = Column(String(300), nullable=False, default='')
     linkedin_url = Column(String(300), nullable=False, default='')
+    location = Column(String(140), nullable=False, default='')
+    nationality = Column(String(100), nullable=False, default='')
+    role_label = Column(String(160), nullable=False, default='')
+    phone = Column(String(60), nullable=False, default='')
+    email = Column(String(180), nullable=False, default='')
+    degree = Column(String(180), nullable=False, default='')
+    certifications = Column(String(260), nullable=False, default='')
+    availability = Column(String(140), nullable=False, default='')
     updated_at = Column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
 
 

@@ -30,7 +30,70 @@ const AdminMedia = lazy(() => import('./admin/AdminMedia.jsx'));
 const AdminProfile = lazy(() => import('./admin/AdminProfile.jsx'));
 
 function RouteFallback() {
-  return <div className="route-fallback" role="status" aria-live="polite">Chargement de la page…</div>;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label="Chargement"
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 18,
+        background: '#020617',
+      }}
+    >
+      <style>{`
+        @keyframes mkLoaderPulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.25), 0 0 24px rgba(34, 211, 238, 0.14); transform: scale(1); }
+          50% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0), 0 0 36px rgba(129, 140, 248, 0.24); transform: scale(1.03); }
+        }
+        @keyframes mkLoaderBar {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(250%); }
+        }
+      `}</style>
+      <div
+        style={{
+          width: 48,
+          height: 48,
+          borderRadius: 12,
+          display: 'grid',
+          placeItems: 'center',
+          fontWeight: 800,
+          fontSize: 20,
+          letterSpacing: '-0.02em',
+          color: '#f8fafc',
+          background: 'rgba(15, 23, 42, 0.9)',
+          border: '1px solid rgba(34, 211, 238, 0.35)',
+          animation: 'mkLoaderPulse 1.8s ease-in-out infinite',
+        }}
+      >
+        <span>M<span style={{ color: '#22d3ee' }}>.</span></span>
+      </div>
+      <div
+        style={{
+          width: 112,
+          height: 2,
+          borderRadius: 9999,
+          overflow: 'hidden',
+          background: 'rgba(148, 163, 184, 0.18)',
+        }}
+      >
+        <div
+          style={{
+            width: '40%',
+            height: '100%',
+            borderRadius: 9999,
+            background: 'linear-gradient(90deg, #22d3ee, #818cf8)',
+            animation: 'mkLoaderBar 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+          }}
+        />
+      </div>
+    </div>
+  );
 }
 
 export default function App() {
