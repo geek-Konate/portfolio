@@ -3019,3 +3019,28 @@
   border-color: rgba(34, 211, 238, 0.55) !important;
   color: #22d3ee !important;
 }
+
+/* Truncate project card descriptions cleanly to 3 lines & equalize card heights */
+.project-card-exact {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.project-card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.project-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-card-footer {
+  margin-top: auto;
+}
