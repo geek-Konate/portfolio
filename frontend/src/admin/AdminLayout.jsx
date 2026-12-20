@@ -43,7 +43,7 @@ export default function AdminLayout() {
       <div className="admin-side-bottom"><span className="admin-session-indicator">● Session administrateur</span><Link to="/" target="_blank" rel="noopener noreferrer">Voir le portfolio ↗</Link><button type="button" onClick={handleLogout}>Se déconnecter</button></div>
     </aside>
     <div className="admin-main">
-      <header className="admin-topbar"><button type="button" className="admin-menu-button" aria-label="Ouvrir ou fermer le menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>☰</button><span>Portfolio / Administration</span><span className="admin-topbar-right">LOCAL DEVELOPMENT <span aria-hidden="true">●</span></span></header>
+      <header className="admin-topbar"><button type="button" className="admin-menu-button" aria-label="Ouvrir ou fermer le menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>☰</button><span>Portfolio / Administration</span><span className="admin-topbar-right">{/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) ? "LOCAL DEVELOPMENT" : "PRODUCTION"} <span aria-hidden="true">●</span></span></header>
       {logoutError && <p role="alert" className="admin-notice admin-notice-error">{logoutError}</p>}
       <main className="admin-content"><Outlet /></main>
     </div>
