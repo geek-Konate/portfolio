@@ -15,6 +15,7 @@ from app.api.articles import router as article_router
 from app.api.media import router as media_router
 from app.api.profile import router as profile_router
 from app.api.cv import router as cv_router
+from app.api.ai import router as ai_router
 from app.api.seo import router as seo_router
 from app.api.endpoints import router as public_router
 
@@ -53,6 +54,7 @@ app.include_router(article_router, prefix="/api")
 app.include_router(media_router, prefix="/api")
 app.include_router(profile_router, prefix="/api")
 app.include_router(cv_router, prefix="/api")
+app.include_router(ai_router, prefix="/api")
 app.include_router(seo_router)
 
 

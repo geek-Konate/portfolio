@@ -96,3 +96,11 @@ export const updateProfile = async (payload) => (await api.put('/admin/profile',
 // Dynamic CV Builder endpoints.
 export const getCv = async () => (await api.get('/cv')).data;
 export const updateCv = async (payload) => (await api.put('/admin/cv', payload)).data;
+
+// Gemini AI assistant (public grounded) & admin helpers.
+export const askAiAssistant = async (question, lang = 'fr') =>
+  (await api.post('/ai/assistant', { question, lang })).data;
+export const aiTranslate = async (text, context = 'portfolio technical content') =>
+  (await api.post('/admin/ai/translate', { text, context })).data;
+export const aiTailorCv = async (job_description, lang = 'fr') =>
+  (await api.post('/admin/ai/tailor-cv', { job_description, lang })).data;

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LanguageProvider, useLanguage } from './i18n.jsx';
 import { useLabs } from './useLabs.js';
 import { useProfile } from './useProfile.js';
+import RecruiterAssistant from './RecruiterAssistant.jsx';
 import './premium.css';
 
 function PremiumLayoutInner() {
@@ -161,6 +162,8 @@ function PremiumLayoutInner() {
           </div>
         </div>
       </footer>
+
+      <RecruiterAssistant />
     </div>
   );
 }
