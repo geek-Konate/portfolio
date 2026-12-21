@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getAdminProjects, getCv, updateCv } from '../services/api.js';
+import { aiTailorCv, aiTranslateCv, getAdminProjects, getCv, updateCv } from '../services/api.js';
 import { Notice, PageHeader } from './AdminShared.jsx';
 import SeoHead from '../premium/SeoHead.jsx';
 
@@ -53,6 +53,54 @@ export default function AdminCvBuilder() {
   const [notice, setNotice] = useState({ type: '', text: '' });
   const [skillInputs, setSkillInputs] = useState({});
   const [highlightInputs, setHighlightInputs] = useState({});
+  const [translating, setTranslating] = useState(false);
+  const [tailorOpen, setTailorOpen] = useState(false);
+  const [jobText, setJobText] = useState('');
+  const [tailorLang, setTailorLang] = useState('fr');
+  const [tailorBusy, setTailorBusy] = useState(false);
+  const [tailorResult, setTailorResult] = useState('');
+
+  async function handleAiTranslate() {
+    if (!cv || translating) return;
+    setTranslating(true);
+    setNotice({ type: '', text: '' });
+    try {
+      const frBlock = normalizeLangBlock(cv);
+      const { en_data } = await aiTranslateCv(frBlock);
+      setCv((prev) => ({ ...prev, en_data: normalizeLangBlock(en_data) }));
+      setActiveLang('en');
+      setNotice({
+        type: 'success',
+        text: 'CV traduit en anglais avec Gemini ! Relis la version EN puis clique sur « Enregistrer le CV ».',
+      });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err?.response?.data?.detail || 'Traduction IA impossible pour le moment.',
+      });
+    } finally {
+      setTranslating(false);
+    }
+  }
+
+  async function handleTailor(event) {
+    event?.preventDefault();
+    if (jobText.trim().length < 20 || tailorBusy) return;
+    setTailorBusy(true);
+    setTailorResult('');
+    setNotice({ type: '', text: '' });
+    try {
+      const { result } = await aiTailorCv(jobText.trim(), tailorLang);
+      setTailorResult(result);
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err?.response?.data?.detail || "Impossible d'adapter le CV à cette offre.",
+      });
+    } finally {
+      setTailorBusy(false);
+    }
+  }
 
   async function loadAll() {
     setLoading(true);
@@ -222,6 +270,22 @@ export default function AdminCvBuilder() {
               Copier FR → EN
             </button>
           )}
+          <button
+            type="button"
+            className="admin-btn admin-btn-ghost"
+            style={{ borderColor: 'rgba(34,211,238,0.45)', color: '#22d3ee' }}
+            onClick={handleAiTranslate}
+            disabled={translating}
+          >
+            {translating ? 'Traduction IA…' : '✦ Traduire FR → EN (IA)'}
+          </button>
+          <button
+            type="button"
+            className="admin-btn admin-btn-ghost"
+            onClick={() => setTailorOpen((v) => !v)}
+          >
+            {tailorOpen ? 'Masquer l’outil offre' : '✦ Adapter à une offre (IA)'}
+          </button>
         </div>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -235,6 +299,45 @@ export default function AdminCvBuilder() {
       </div>
 
       <Notice type={notice.type || 'info'}>{notice.text}</Notice>
+
+      {tailorOpen && (
+        <section className="admin-panel" style={{ padding: 20, marginBottom: 18, borderColor: 'rgba(34,211,238,0.35)' }}>
+          <h2 style={{ marginTop: 0, marginBottom: 6 }}>✦ Adapter mon CV à une offre d’emploi</h2>
+          <p className="admin-muted" style={{ marginBottom: 12 }}>
+            Colle le texte d’une annonce LinkedIn ou offre de stage : Gemini génère un résumé adapté, le top 3 des projets à mettre en avant et un brouillon de mail prêt à envoyer.
+          </p>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
+            <button type="button" className={`admin-btn ${tailorLang === 'fr' ? 'admin-btn-primary' : 'admin-btn-ghost'}`} onClick={() => setTailorLang('fr')}>Sortie FR</button>
+            <button type="button" className={`admin-btn ${tailorLang === 'en' ? 'admin-btn-primary' : 'admin-btn-ghost'}`} onClick={() => setTailorLang('en')}>Sortie EN</button>
+          </div>
+          <textarea
+            rows={5}
+            value={jobText}
+            onChange={(e) => setJobText(e.target.value)}
+            placeholder="Colle ici la description de l’offre d’emploi / stage…"
+            style={{ width: '100%', marginBottom: 10, padding: '10px 12px', borderRadius: 10, background: 'rgba(6,9,15,0.85)', color: '#f8fafc', border: '1px solid rgba(148,163,184,0.22)' }}
+          />
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" className="admin-btn admin-btn-primary" disabled={tailorBusy || jobText.trim().length < 20} onClick={handleTailor}>
+              {tailorBusy ? 'Analyse en cours…' : 'Générer l’adaptation'}
+            </button>
+            {tailorResult && (
+              <button
+                type="button"
+                className="admin-btn admin-btn-ghost"
+                onClick={() => navigator.clipboard?.writeText(tailorResult)}
+              >
+                Copier le résultat
+              </button>
+            )}
+          </div>
+          {tailorResult && (
+            <pre style={{ marginTop: 14, padding: 14, borderRadius: 10, background: 'rgba(2,6,23,0.9)', border: '1px solid rgba(148,163,184,0.2)', color: '#e2e8f0', whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '0.88rem', lineHeight: 1.55 }}>
+              {tailorResult}
+            </pre>
+          )}
+        </section>
+      )}
 
       <form className="admin-form admin-cv-form" onSubmit={handleSave} style={{ display: 'grid', gap: 20 }}>
         {/* 1. Identité & Coordonnées */}

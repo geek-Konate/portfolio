@@ -104,3 +104,5 @@ export const aiTranslate = async (text, context = 'portfolio technical content')
   (await api.post('/admin/ai/translate', { text, context })).data;
 export const aiTailorCv = async (job_description, lang = 'fr') =>
   (await api.post('/admin/ai/tailor-cv', { job_description, lang })).data;
+export const aiTranslateCv = async (cv_data) =>
+  (await api.post('/admin/ai/translate-cv', { cv_data })).data;

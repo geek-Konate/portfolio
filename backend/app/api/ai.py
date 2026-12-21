@@ -229,3 +229,87 @@ def tailor_cv(data: TailorCvRequest, db: Session = Depends(get_db)):
     )
     prompt = f"CANDIDATE PORTFOLIO:\n{context}\n\nJOB POSTING:\n{data.job_description.strip()}"
     return TailorCvResponse(result=_call_gemini(prompt, system))
+
+
+class TranslateCvRequest(BaseModel):
+    cv_data: dict
+
+
+class TranslateCvResponse(BaseModel):
+    en_data: dict
+
+
+def _call_gemini_json(prompt: str, system_instruction: str) -> dict:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Assistant IA non configuré (GEMINI_API_KEY manquante).",
+        )
+
+    model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+    payload = {
+        "system_instruction": {"parts": [{"text": system_instruction}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.2,
+            "maxOutputTokens": 4096,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key,
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 429:
+            raise HTTPException(status_code=429, detail="Quota IA temporairement atteint. Réessaie dans un instant.") from None
+        raise HTTPException(status_code=502, detail="Service IA temporairement indisponible.") from None
+    except Exception:
+        raise HTTPException(status_code=502, detail="Service IA temporairement indisponible.") from None
+
+    candidates = body.get("candidates") or []
+    if not candidates:
+        raise HTTPException(status_code=502, detail="Réponse IA vide.")
+    parts = (candidates[0].get("content") or {}).get("parts") or []
+    raw = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+    if raw.startswith("```"):
+        raw = raw.strip("`").removeprefix("json").strip()
+    try:
+        parsed = json.loads(raw)
+    except Exception:
+        raise HTTPException(status_code=502, detail="Format JSON de traduction invalide.") from None
+    if not isinstance(parsed, dict):
+        raise HTTPException(status_code=502, detail="Format JSON de traduction invalide.")
+    return parsed
+
+
+@router.post(
+    "/admin/ai/translate-cv",
+    response_model=TranslateCvResponse,
+    dependencies=[Depends(require_admin_write)],
+)
+def translate_cv(data: TranslateCvRequest):
+    system = (
+        "You are an expert technical recruiter translator. Translate all French prose values inside the "
+        "provided CV JSON object into clear, natural, recruiter-ready English. "
+        "STRICT RULES: Keep the exact same JSON keys, array lengths, 'id' values, URLs, emails, phone numbers, "
+        "technology/tool names, organization/school proper names, and years/numbers unchanged. "
+        "Translate job titles, degrees, location qualifiers if needed, summaries, descriptions, highlights, "
+        "skill category names, certification labels, language names/levels, and section titles. "
+        "Return ONLY the valid JSON object."
+    )
+    prompt = json.dumps(data.cv_data, ensure_ascii=False)
+    return TranslateCvResponse(en_data=_call_gemini_json(prompt, system))
