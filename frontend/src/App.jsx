@@ -42,7 +42,7 @@ function RouteFallback() {
         alignItems: 'center',
         justifyContent: 'center',
         gap: 18,
-        background: '#020617',
+        background: '#111110',
       }}
     >
       <style>{`
@@ -66,12 +66,12 @@ function RouteFallback() {
           fontSize: 20,
           letterSpacing: '-0.02em',
           color: '#f8fafc',
-          background: 'rgba(15, 23, 42, 0.9)',
-          border: '1px solid rgba(34, 211, 238, 0.35)',
+          background: '#181816',
+          border: '1px solid rgba(236, 234, 226, 0.22)',
           animation: 'mkLoaderPulse 1.8s ease-in-out infinite',
         }}
       >
-        <span>M<span style={{ color: '#22d3ee' }}>.</span></span>
+        <span>M<span style={{ color: '#34d399' }}>.</span></span>
       </div>
       <div
         style={{
@@ -87,7 +87,7 @@ function RouteFallback() {
             width: '40%',
             height: '100%',
             borderRadius: 9999,
-            background: 'linear-gradient(90deg, #22d3ee, #818cf8)',
+            background: '#eceae2',
             animation: 'mkLoaderBar 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite',
           }}
         />

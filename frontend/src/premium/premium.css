@@ -3254,3 +3254,403 @@
     display: none !important;
   }
 }
+
+/* =========================================================
+   Editorial Matte Charcoal Redesign (De-AI Override Layer)
+   Palette: #111110 canvas · #171715 surface · #eceae2 ink
+   Typography: IBM Plex Sans · Instrument Serif · IBM Plex Mono
+   ========================================================= */
+:root {
+  --ed-bg: #111110;
+  --ed-surface: #171715;
+  --ed-surface-2: #1d1d1a;
+  --ed-border: rgba(255, 255, 255, 0.09);
+  --ed-border-strong: rgba(255, 255, 255, 0.18);
+  --ed-ink: #f2f1ec;
+  --ed-ink-soft: #b8b6ad;
+  --ed-ink-muted: #8b8980;
+  --ed-cta-bg: #eceae2;
+  --ed-cta-ink: #111110;
+  --ed-accent: #34d399;
+}
+
+body,
+.premium-shell {
+  background: var(--ed-bg) !important;
+  color: var(--ed-ink) !important;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Remove AI clichés: background grid & neon glow blobs */
+.bg-grid-pattern,
+.hero-visual-glow,
+.hero-visual-overlay {
+  display: none !important;
+}
+
+/* Editorial typography */
+h1, h2, h3, .premium-brand-name, .footer-brand {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  letter-spacing: -0.025em;
+}
+
+.premium-hero-content h1 {
+  color: var(--ed-ink) !important;
+  font-weight: 600 !important;
+  line-height: 1.04 !important;
+  font-size: clamp(2.15rem, 4.4vw, 3.6rem) !important;
+}
+
+.premium-hero-content h1 span {
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  color: var(--ed-ink) !important;
+  font-size: 1.08em;
+}
+
+.premium-eyebrow,
+.lab-card-top,
+.lab-pane-dossier,
+.modal-eyebrow,
+.about-fact-label,
+.expertise-num,
+.hero-terminal-bar,
+.premium-brand-type small {
+  font-family: 'IBM Plex Mono', monospace !important;
+  color: var(--ed-ink-muted) !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* Header: flat matte, crisp 1px bottom line, no floating pill chaos */
+.premium-header {
+  background: rgba(17, 17, 16, 0.9) !important;
+  border-bottom: 1px solid var(--ed-border) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.premium-brand-icon {
+  background: var(--ed-surface-2) !important;
+  border: 1px solid var(--ed-border-strong) !important;
+  border-radius: 8px !important;
+  color: var(--ed-ink) !important;
+  box-shadow: none !important;
+}
+
+.premium-brand-icon span,
+.footer-brand span {
+  color: var(--ed-accent) !important;
+}
+
+.premium-nav {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  gap: 2px !important;
+}
+
+.nav-link-pill {
+  color: var(--ed-ink-soft) !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  font-size: 0.86rem !important;
+  font-weight: 500 !important;
+}
+
+.nav-link-pill:hover {
+  color: var(--ed-ink) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.nav-link-pill.active {
+  color: var(--ed-ink) !important;
+  background: var(--ed-surface-2) !important;
+  border-color: var(--ed-border) !important;
+}
+
+.header-lang-switch {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border) !important;
+  border-radius: 8px !important;
+}
+
+.header-lang-btn {
+  border-radius: 6px !important;
+  color: var(--ed-ink-muted) !important;
+}
+
+.header-lang-btn.is-active {
+  background: var(--ed-surface-2) !important;
+  color: var(--ed-ink) !important;
+}
+
+/* Primary & Secondary CTAs: clean alabaster button, zero cyan neon */
+.premium-header-cta,
+.premium-primary,
+.modal-live-btn,
+.modal-github-btn,
+.ai-drawer-form button {
+  background: var(--ed-cta-bg) !important;
+  color: var(--ed-cta-ink) !important;
+  border: 1px solid var(--ed-cta-bg) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+.premium-header-cta:hover,
+.premium-primary:hover,
+.modal-live-btn:hover,
+.modal-github-btn:hover {
+  background: #ffffff !important;
+  transform: none !important;
+}
+
+.premium-secondary,
+.modal-github-btn--secondary {
+  background: transparent !important;
+  color: var(--ed-ink) !important;
+  border: 1px solid var(--ed-border-strong) !important;
+  border-radius: 8px !important;
+}
+
+.premium-secondary:hover,
+.modal-github-btn--secondary:hover {
+  background: var(--ed-surface-2) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: var(--ed-ink) !important;
+}
+
+.text-cyan {
+  color: var(--ed-ink-soft) !important;
+}
+
+/* Hero status: calm text, no glowing pill box */
+.premium-status {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: var(--ed-ink-soft) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-size: 0.78rem !important;
+}
+
+.status-pulse {
+  animation: none !important;
+  box-shadow: none !important;
+  background: var(--ed-accent) !important;
+}
+
+.premium-hero-description {
+  color: var(--ed-ink-soft) !important;
+  font-size: 1.02rem !important;
+  line-height: 1.65 !important;
+}
+
+.premium-hero-bottom {
+  border-top: 1px solid var(--ed-border) !important;
+}
+
+.hero-stack-dot {
+  color: var(--ed-ink-muted) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-size: 0.78rem !important;
+}
+
+.hero-stack-dot::before {
+  background: var(--ed-ink-muted) !important;
+}
+
+.premium-hero-visual {
+  border-radius: 12px !important;
+  border: 1px solid var(--ed-border) !important;
+  box-shadow: none !important;
+  background: var(--ed-surface) !important;
+}
+
+.premium-hero-visual figcaption span {
+  background: rgba(17, 17, 16, 0.85) !important;
+  border: 1px solid var(--ed-border) !important;
+  color: var(--ed-ink-soft) !important;
+  border-radius: 6px !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+.hero-terminal-bar {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border) !important;
+  border-radius: 10px !important;
+}
+
+.terminal-prompt,
+.terminal-badge {
+  color: var(--ed-accent) !important;
+  background: transparent !important;
+  border-color: var(--ed-border) !important;
+}
+
+/* Bands & matte cards (no glassmorphism!) */
+.band-surface {
+  background: #141412 !important;
+  border-top: 1px solid var(--ed-border) !important;
+  border-bottom: 1px solid var(--ed-border) !important;
+}
+
+.band-border {
+  border-top: 1px solid var(--ed-border) !important;
+}
+
+.glass-card,
+.project-card-exact,
+.premium-expertise-card,
+.premium-lab-card,
+.about-pillar-card,
+.about-focus-card,
+.about-fact-card,
+.article-card,
+.lab-detail-pane,
+.premium-callout,
+.premium-contact {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border) !important;
+  border-radius: 12px !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.project-card-exact:hover,
+.premium-expertise-card:hover,
+.premium-lab-card:hover,
+.about-fact-card:hover,
+.article-card:hover {
+  border-color: var(--ed-border-strong) !important;
+  background: var(--ed-surface-2) !important;
+  transform: translateY(-2px) !important;
+}
+
+.project-card-banner {
+  background: #1e1e1b !important;
+}
+
+.project-badge-cat,
+.project-badge-featured,
+.tech-pill,
+.modal-tech-pill,
+.lab-stack-pill,
+.lab-card-tags span,
+.expertise-tags span {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--ed-border) !important;
+  color: var(--ed-ink-soft) !important;
+  border-radius: 6px !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+.project-card-footer,
+.premium-text-link,
+.article-card-link,
+.about-fact-link:hover,
+.lab-goal-arrow {
+  color: var(--ed-ink) !important;
+}
+
+.expertise-icon-box {
+  background: var(--ed-surface-2) !important;
+  border: 1px solid var(--ed-border) !important;
+  color: var(--ed-ink-soft) !important;
+  border-radius: 8px !important;
+}
+
+.about-fact-icon {
+  color: var(--ed-ink-muted) !important;
+}
+
+.about-fact-card.is-accent .about-fact-icon,
+.about-fact-card.is-accent .about-fact-value {
+  color: var(--ed-accent) !important;
+}
+
+.about-pillar-eyebrow {
+  color: var(--ed-ink-muted) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* Modal & AI Assistant restyled in matte editorial palette */
+.project-modal-dialog,
+.ai-drawer {
+  background: #141412 !important;
+  border: 1px solid var(--ed-border-strong) !important;
+  border-radius: 14px !important;
+  backdrop-filter: none !important;
+}
+
+.modal-block {
+  background: var(--ed-surface-2) !important;
+  border: 1px solid var(--ed-border) !important;
+  border-radius: 10px !important;
+}
+
+.modal-block-label {
+  color: var(--ed-ink-muted) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+.ai-fab {
+  background: var(--ed-surface-2) !important;
+  border: 1px solid var(--ed-border-strong) !important;
+  color: var(--ed-ink) !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+.ai-fab span:first-child {
+  color: var(--ed-accent) !important;
+}
+
+.ai-drawer-head,
+.ai-drawer-form {
+  background: var(--ed-surface) !important;
+  border-color: var(--ed-border) !important;
+}
+
+.ai-msg--user {
+  background: var(--ed-cta-bg) !important;
+  color: var(--ed-cta-ink) !important;
+}
+
+.ai-msg--bot {
+  background: var(--ed-surface-2) !important;
+  border: 1px solid var(--ed-border) !important;
+  color: var(--ed-ink-soft) !important;
+}
+
+.ai-quick-prompts button {
+  background: transparent !important;
+  border: 1px solid var(--ed-border-strong) !important;
+  color: var(--ed-ink-soft) !important;
+  border-radius: 8px !important;
+}
+
+.ai-quick-prompts button:hover {
+  background: var(--ed-surface-2) !important;
+  color: var(--ed-ink) !important;
+}
+
+.premium-footer {
+  background: var(--ed-bg) !important;
+  border-top: 1px solid var(--ed-border) !important;
+}
+
+/* Keep ATS CV print styles crisp and clean */
+@media print {
+  body,
+  .premium-shell {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+}
