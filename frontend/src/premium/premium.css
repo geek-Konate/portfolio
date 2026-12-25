@@ -3256,22 +3256,23 @@
 }
 
 /* =========================================================
-   Editorial Matte Charcoal Redesign (De-AI Override Layer)
-   Palette: #111110 canvas · #171715 surface · #eceae2 ink
+   Editorial Light Theme (Default) — White / Warm Paper Canvas
+   Palette: #faf9f6 canvas · #ffffff surface · #141413 ink
    Typography: IBM Plex Sans · Instrument Serif · IBM Plex Mono
    ========================================================= */
 :root {
-  --ed-bg: #111110;
-  --ed-surface: #171715;
-  --ed-surface-2: #1d1d1a;
-  --ed-border: rgba(255, 255, 255, 0.09);
-  --ed-border-strong: rgba(255, 255, 255, 0.18);
-  --ed-ink: #f2f1ec;
-  --ed-ink-soft: #b8b6ad;
-  --ed-ink-muted: #8b8980;
-  --ed-cta-bg: #eceae2;
-  --ed-cta-ink: #111110;
-  --ed-accent: #34d399;
+  --ed-bg: #faf9f6;
+  --ed-band: #f3f1ec;
+  --ed-surface: #ffffff;
+  --ed-surface-2: #f5f4f0;
+  --ed-border: rgba(20, 20, 19, 0.1);
+  --ed-border-strong: rgba(20, 20, 19, 0.22);
+  --ed-ink: #141413;
+  --ed-ink-soft: #4a4943;
+  --ed-ink-muted: #737169;
+  --ed-cta-bg: #141413;
+  --ed-cta-ink: #ffffff;
+  --ed-accent: #059669;
 }
 
 body,
@@ -3289,16 +3290,17 @@ body,
   display: none !important;
 }
 
-/* Editorial typography */
-h1, h2, h3, .premium-brand-name, .footer-brand {
+/* Typography */
+h1, h2, h3, h4, .premium-brand-name, .footer-brand, .modal-title, .about-title {
   font-family: 'IBM Plex Sans', sans-serif !important;
+  color: var(--ed-ink) !important;
   letter-spacing: -0.025em;
 }
 
 .premium-hero-content h1 {
   color: var(--ed-ink) !important;
   font-weight: 600 !important;
-  line-height: 1.04 !important;
+  line-height: 1.05 !important;
   font-size: clamp(2.15rem, 4.4vw, 3.6rem) !important;
 }
 
@@ -3319,25 +3321,29 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
 .modal-eyebrow,
 .about-fact-label,
 .expertise-num,
-.hero-terminal-bar,
 .premium-brand-type small {
   font-family: 'IBM Plex Mono', monospace !important;
   color: var(--ed-ink-muted) !important;
   letter-spacing: 0.04em !important;
 }
 
-/* Header: flat matte, crisp 1px bottom line, no floating pill chaos */
+/* Header */
 .premium-header {
-  background: rgba(17, 17, 16, 0.9) !important;
+  background: rgba(250, 249, 246, 0.92) !important;
   border-bottom: 1px solid var(--ed-border) !important;
   backdrop-filter: blur(10px) !important;
 }
 
-.premium-brand-icon {
-  background: var(--ed-surface-2) !important;
-  border: 1px solid var(--ed-border-strong) !important;
-  border-radius: 8px !important;
+.premium-brand-name,
+.footer-brand {
   color: var(--ed-ink) !important;
+}
+
+.premium-brand-icon {
+  background: var(--ed-cta-bg) !important;
+  border: 1px solid var(--ed-cta-bg) !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
   box-shadow: none !important;
 }
 
@@ -3364,13 +3370,34 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
 
 .nav-link-pill:hover {
   color: var(--ed-ink) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(20, 20, 19, 0.05) !important;
 }
 
 .nav-link-pill.active {
   color: var(--ed-ink) !important;
-  background: var(--ed-surface-2) !important;
+  background: var(--ed-surface) !important;
   border-color: var(--ed-border) !important;
+}
+
+.premium-menu-toggle {
+  color: var(--ed-ink) !important;
+  border-color: var(--ed-border) !important;
+  background: var(--ed-surface) !important;
+}
+
+.premium-mobile-menu {
+  background: var(--ed-surface) !important;
+  border-top: 1px solid var(--ed-border) !important;
+  border-bottom: 1px solid var(--ed-border) !important;
+}
+
+.premium-mobile-link {
+  color: var(--ed-ink-soft) !important;
+}
+
+.premium-mobile-link.is-active {
+  color: var(--ed-ink) !important;
+  background: var(--ed-surface-2) !important;
 }
 
 .header-lang-switch {
@@ -3384,12 +3411,16 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
   color: var(--ed-ink-muted) !important;
 }
 
+.header-lang-btn:hover {
+  color: var(--ed-ink) !important;
+}
+
 .header-lang-btn.is-active {
   background: var(--ed-surface-2) !important;
   color: var(--ed-ink) !important;
 }
 
-/* Primary & Secondary CTAs: clean alabaster button, zero cyan neon */
+/* Primary & Secondary CTAs */
 .premium-header-cta,
 .premium-primary,
 .modal-live-btn,
@@ -3407,22 +3438,25 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
 .premium-primary:hover,
 .modal-live-btn:hover,
 .modal-github-btn:hover {
-  background: #ffffff !important;
+  background: #2b2b28 !important;
+  color: #ffffff !important;
   transform: none !important;
 }
 
 .premium-secondary,
-.modal-github-btn--secondary {
-  background: transparent !important;
+.modal-github-btn--secondary,
+.about-social-btn {
+  background: var(--ed-surface) !important;
   color: var(--ed-ink) !important;
   border: 1px solid var(--ed-border-strong) !important;
   border-radius: 8px !important;
 }
 
 .premium-secondary:hover,
-.modal-github-btn--secondary:hover {
+.modal-github-btn--secondary:hover,
+.about-social-btn:hover {
   background: var(--ed-surface-2) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
+  border-color: var(--ed-ink) !important;
   color: var(--ed-ink) !important;
 }
 
@@ -3430,7 +3464,7 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
   color: var(--ed-ink-soft) !important;
 }
 
-/* Hero status: calm text, no glowing pill box */
+/* Hero status, copy & visual */
 .premium-status {
   background: transparent !important;
   border: 0 !important;
@@ -3446,10 +3480,30 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
   background: var(--ed-accent) !important;
 }
 
-.premium-hero-description {
+.premium-hero-description,
+.premium-lede,
+.premium-section-aside p,
+.project-card-desc,
+.premium-expertise-card p,
+.lab-card-desc,
+.lab-pane-desc,
+.about-body,
+.about-body-muted,
+.about-pillar-card p,
+.contact-aside p,
+.premium-callout-copy p,
+.footer-tagline,
+.modal-desc,
+.modal-block-text,
+.article-card p,
+.premium-results,
+.premium-state {
   color: var(--ed-ink-soft) !important;
-  font-size: 1.02rem !important;
-  line-height: 1.65 !important;
+}
+
+.about-subtitle,
+.about-focus-sub {
+  color: var(--ed-ink-muted) !important;
 }
 
 .premium-hero-bottom {
@@ -3469,34 +3523,43 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
 .premium-hero-visual {
   border-radius: 12px !important;
   border: 1px solid var(--ed-border) !important;
-  box-shadow: none !important;
-  background: var(--ed-surface) !important;
+  box-shadow: 0 12px 32px -20px rgba(20, 20, 19, 0.25) !important;
+  background: #141413 !important;
 }
 
 .premium-hero-visual figcaption span {
-  background: rgba(17, 17, 16, 0.85) !important;
-  border: 1px solid var(--ed-border) !important;
-  color: var(--ed-ink-soft) !important;
+  background: rgba(20, 20, 19, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f2f1ec !important;
   border-radius: 6px !important;
   font-family: 'IBM Plex Mono', monospace !important;
 }
 
+/* Keep terminal bar dark like a real shell inside the light page */
 .hero-terminal-bar {
-  background: var(--ed-surface) !important;
-  border: 1px solid var(--ed-border) !important;
+  background: #141413 !important;
+  border: 1px solid #141413 !important;
   border-radius: 10px !important;
+  color: #e5e4de !important;
+  font-family: 'IBM Plex Mono', monospace !important;
 }
 
-.terminal-prompt,
-.terminal-badge {
-  color: var(--ed-accent) !important;
+.hero-terminal-bar .terminal-cmd,
+.hero-terminal-bar .terminal-host,
+.hero-terminal-bar .terminal-sep {
+  color: #e5e4de !important;
+}
+
+.hero-terminal-bar .terminal-prompt,
+.hero-terminal-bar .terminal-badge {
+  color: #34d399 !important;
   background: transparent !important;
-  border-color: var(--ed-border) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
-/* Bands & matte cards (no glassmorphism!) */
+/* Alternating light bands */
 .band-surface {
-  background: #141412 !important;
+  background: var(--ed-band) !important;
   border-top: 1px solid var(--ed-border) !important;
   border-bottom: 1px solid var(--ed-border) !important;
 }
@@ -3505,6 +3568,7 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
   border-top: 1px solid var(--ed-border) !important;
 }
 
+/* Crisp white cards */
 .glass-card,
 .project-card-exact,
 .premium-expertise-card,
@@ -3514,37 +3578,80 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
 .about-fact-card,
 .article-card,
 .lab-detail-pane,
+.lab-selector-btn,
 .premium-callout,
-.premium-contact {
+.premium-contact,
+.article-empty-card,
+.article-detail {
   background: var(--ed-surface) !important;
   border: 1px solid var(--ed-border) !important;
   border-radius: 12px !important;
   backdrop-filter: none !important;
-  box-shadow: none !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04) !important;
 }
 
 .project-card-exact:hover,
 .premium-expertise-card:hover,
 .premium-lab-card:hover,
 .about-fact-card:hover,
-.article-card:hover {
+.article-card:hover,
+.lab-selector-btn:hover {
   border-color: var(--ed-border-strong) !important;
-  background: var(--ed-surface-2) !important;
+  background: var(--ed-surface) !important;
+  box-shadow: 0 10px 28px -18px rgba(20, 20, 19, 0.22) !important;
   transform: translateY(-2px) !important;
 }
 
-.project-card-banner {
-  background: #1e1e1b !important;
+.lab-selector-btn.is-selected {
+  border-color: var(--ed-ink) !important;
+  background: var(--ed-surface-2) !important;
 }
 
-.project-badge-cat,
-.project-badge-featured,
+.lab-selector-title {
+  color: var(--ed-ink) !important;
+}
+
+.lab-sel-cat,
+.lab-selector-pill,
+.lab-status-pill,
+.lab-pane-label {
+  color: var(--ed-ink-muted) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+.lab-flow-step {
+  background: var(--ed-surface-2) !important;
+  border: 1px solid var(--ed-border) !important;
+  color: var(--ed-ink) !important;
+}
+
+.lab-flow-step strong {
+  color: var(--ed-ink) !important;
+}
+
+/* Keep dark image overlay on project card banners so white title stays legible */
+.project-card-banner {
+  background: #1c1c19 !important;
+}
+
+.project-card-banner .project-card-title {
+  color: #ffffff !important;
+}
+
+.project-card-banner .project-badge-cat,
+.project-card-banner .project-badge-featured {
+  background: rgba(20, 20, 19, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #f2f1ec !important;
+}
+
+/* Subtle light pills */
 .tech-pill,
 .modal-tech-pill,
 .lab-stack-pill,
 .lab-card-tags span,
 .expertise-tags span {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: var(--ed-surface-2) !important;
   border: 1px solid var(--ed-border) !important;
   color: var(--ed-ink-soft) !important;
   border-radius: 6px !important;
@@ -3554,6 +3661,9 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
 .project-card-footer,
 .premium-text-link,
 .article-card-link,
+.premium-back,
+.about-fact-value,
+.about-fact-link,
 .about-fact-link:hover,
 .lab-goal-arrow {
   color: var(--ed-ink) !important;
@@ -3562,7 +3672,7 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
 .expertise-icon-box {
   background: var(--ed-surface-2) !important;
   border: 1px solid var(--ed-border) !important;
-  color: var(--ed-ink-soft) !important;
+  color: var(--ed-ink) !important;
   border-radius: 8px !important;
 }
 
@@ -3575,18 +3685,94 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
   color: var(--ed-accent) !important;
 }
 
-.about-pillar-eyebrow {
+.about-pillar-eyebrow,
+.about-focus-eyebrow,
+.contact-aside-number {
   color: var(--ed-ink-muted) !important;
   font-family: 'IBM Plex Mono', monospace !important;
 }
 
-/* Modal & AI Assistant restyled in matte editorial palette */
-.project-modal-dialog,
-.ai-drawer {
-  background: #141412 !important;
+.about-focus-title {
+  color: var(--ed-ink) !important;
+}
+
+/* Filters, inputs & selects */
+.project-search-wrap input,
+.premium-contact input,
+.premium-contact select,
+.premium-contact textarea,
+.ai-drawer-form input {
+  background: var(--ed-surface) !important;
   border: 1px solid var(--ed-border-strong) !important;
+  color: var(--ed-ink) !important;
+  border-radius: 8px !important;
+}
+
+.project-search-wrap input::placeholder,
+.premium-contact input::placeholder,
+.premium-contact textarea::placeholder,
+.ai-drawer-form input::placeholder {
+  color: var(--ed-ink-muted) !important;
+}
+
+.project-search-wrap input:focus,
+.premium-contact input:focus,
+.premium-contact select:focus,
+.premium-contact textarea:focus,
+.ai-drawer-form input:focus {
+  border-color: var(--ed-ink) !important;
+  outline: none !important;
+}
+
+.premium-contact label span {
+  color: var(--ed-ink) !important;
+}
+
+.contact-aside-list {
+  color: var(--ed-ink-soft) !important;
+}
+
+.project-filter-list button {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border) !important;
+  color: var(--ed-ink-soft) !important;
+  border-radius: 8px !important;
+}
+
+.project-filter-list button:hover {
+  border-color: var(--ed-border-strong) !important;
+  color: var(--ed-ink) !important;
+}
+
+.project-filter-list button.is-selected {
+  background: var(--ed-cta-bg) !important;
+  border-color: var(--ed-cta-bg) !important;
+  color: #ffffff !important;
+}
+
+/* Project Modal */
+.project-modal-backdrop {
+  background: rgba(20, 20, 19, 0.55) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.project-modal-dialog {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border) !important;
   border-radius: 14px !important;
-  backdrop-filter: none !important;
+  box-shadow: 0 24px 64px -20px rgba(20, 20, 19, 0.35) !important;
+  color: var(--ed-ink) !important;
+}
+
+.project-modal-close {
+  background: var(--ed-surface-2) !important;
+  border: 1px solid var(--ed-border) !important;
+  color: var(--ed-ink) !important;
+}
+
+.project-modal-close:hover {
+  background: var(--ed-cta-bg) !important;
+  color: #ffffff !important;
 }
 
 .modal-block {
@@ -3600,37 +3786,64 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
   font-family: 'IBM Plex Mono', monospace !important;
 }
 
+/* AI Assistant Widget */
 .ai-fab {
-  background: var(--ed-surface-2) !important;
-  border: 1px solid var(--ed-border-strong) !important;
-  color: var(--ed-ink) !important;
+  background: var(--ed-cta-bg) !important;
+  border: 1px solid var(--ed-cta-bg) !important;
+  color: #ffffff !important;
   border-radius: 9999px !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 10px 26px -8px rgba(20, 20, 19, 0.35) !important;
 }
 
 .ai-fab span:first-child {
-  color: var(--ed-accent) !important;
+  color: #34d399 !important;
+}
+
+.ai-drawer {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 20px 52px -18px rgba(20, 20, 19, 0.28) !important;
 }
 
 .ai-drawer-head,
 .ai-drawer-form {
-  background: var(--ed-surface) !important;
+  background: var(--ed-surface-2) !important;
   border-color: var(--ed-border) !important;
+}
+
+.ai-drawer-head strong {
+  color: var(--ed-ink) !important;
+}
+
+.ai-drawer-head small {
+  color: var(--ed-ink-muted) !important;
+}
+
+.ai-drawer-close {
+  border-color: var(--ed-border) !important;
+  color: var(--ed-ink-soft) !important;
 }
 
 .ai-msg--user {
   background: var(--ed-cta-bg) !important;
-  color: var(--ed-cta-ink) !important;
+  color: #ffffff !important;
 }
 
 .ai-msg--bot {
   background: var(--ed-surface-2) !important;
   border: 1px solid var(--ed-border) !important;
-  color: var(--ed-ink-soft) !important;
+  color: var(--ed-ink) !important;
+}
+
+.ai-msg.is-error {
+  color: #b91c1c !important;
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
 }
 
 .ai-quick-prompts button {
-  background: transparent !important;
+  background: var(--ed-surface) !important;
   border: 1px solid var(--ed-border-strong) !important;
   color: var(--ed-ink-soft) !important;
   border-radius: 8px !important;
@@ -3641,12 +3854,36 @@ h1, h2, h3, .premium-brand-name, .footer-brand {
   color: var(--ed-ink) !important;
 }
 
+/* Footer */
 .premium-footer {
   background: var(--ed-bg) !important;
   border-top: 1px solid var(--ed-border) !important;
 }
 
-/* Keep ATS CV print styles crisp and clean */
+.footer-links a {
+  color: var(--ed-ink-soft) !important;
+}
+
+.footer-links a:hover {
+  color: var(--ed-ink) !important;
+}
+
+/* CV toolbar contrast on light page */
+.cv-lang-switch {
+  background: var(--ed-surface) !important;
+  border: 1px solid var(--ed-border) !important;
+}
+
+.cv-lang-btn {
+  color: var(--ed-ink-muted) !important;
+}
+
+.cv-lang-btn.is-active {
+  background: var(--ed-cta-bg) !important;
+  color: #ffffff !important;
+}
+
+/* Keep ATS CV print pure white & crisp */
 @media print {
   body,
   .premium-shell {
